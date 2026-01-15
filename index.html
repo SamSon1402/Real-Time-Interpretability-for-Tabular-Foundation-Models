@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lexsi Labs - Real-Time Tabular Interpretability with Orion-MSP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #06b6d4;
+            --primary-dark: #0891b2;
+            --secondary: #8b5cf6;
+            --tertiary: #10b981;
+            --accent: #f59e0b;
+            --pink: #ec4899;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg-dark: #0a0a0a;
+            --bg-card: #171717;
+            --bg-elevated: #262626;
+            --text-primary: #fafafa;
+            --text-secondary: #a3a3a3;
+            --text-muted: #737373;
+            --border: #404040;
+            --lexsi-gradient: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 50%, #10b981 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(180deg, rgba(6, 182, 212, 0.1) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--lexsi-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: var(--lexsi-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-subtitle {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header-badges {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.4rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .badge.live {
+            background: rgba(6, 182, 212, 0.15);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .badge.live::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .main {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: var(--lexsi-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1200px) {
+            .workspace { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-body { padding: 1.5rem; }
+
+        /* Dataset Selection */
+        .dataset-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .dataset-card {
+            padding: 1rem;
+            background: var(--bg-elevated);
+            border: 3px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .dataset-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--border);
+        }
+
+        .dataset-card.selected {
+            border-color: var(--primary);
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        .dataset-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .dataset-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .dataset-info {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Model Selection */
+        .model-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            background: var(--bg-elevated);
+            padding: 0.4rem;
+            border-radius: 10px;
+        }
+
+        .model-tab {
+            flex: 1;
+            padding: 0.6rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .model-tab:hover {
+            background: var(--bg-dark);
+        }
+
+        .model-tab.active {
+            background: var(--lexsi-gradient);
+            color: white;
+        }
+
+        /* Data Input Table */
+        .data-input-section {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .section-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .data-table th {
+            background: var(--bg-dark);
+            padding: 0.6rem 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table td {
+            padding: 0.5rem 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table input {
+            width: 100%;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 0.4rem 0.6rem;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+        }
+
+        .data-table input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .data-table select {
+            width: 100%;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 0.4rem 0.6rem;
+            color: var(--text-primary);
+            font-size: 0.75rem;
+        }
+
+        /* Prediction Results */
+        .prediction-section {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            display: none;
+        }
+
+        .prediction-section.active {
+            display: block;
+        }
+
+        .prediction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .prediction-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* Prediction Output */
+        .prediction-output {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .prediction-card {
+            background: var(--bg-dark);
+            border-radius: 10px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .prediction-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .prediction-value {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .prediction-value.positive { color: var(--success); }
+        .prediction-value.negative { color: var(--danger); }
+        .prediction-value.neutral { color: var(--accent); }
+
+        .prediction-sub {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        /* Feature Importance */
+        .importance-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .importance-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .importance-bar-container {
+            margin-bottom: 0.6rem;
+        }
+
+        .importance-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.3rem;
+        }
+
+        .importance-feature {
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .importance-value {
+            font-size: 0.7rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-muted);
+        }
+
+        .importance-bar {
+            height: 10px;
+            background: var(--bg-dark);
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .importance-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        .importance-fill.positive { background: linear-gradient(90deg, var(--success), var(--primary)); }
+        .importance-fill.negative { background: linear-gradient(90deg, var(--danger), var(--pink)); }
+
+        /* Streaming Animation */
+        .streaming-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--primary);
+        }
+
+        .streaming-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: streamPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes streamPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.7; }
+        }
+
+        /* Confidence Gauge */
+        .confidence-gauge {
+            background: var(--bg-dark);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .gauge-title {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .gauge-container {
+            position: relative;
+            width: 120px;
+            height: 60px;
+            margin: 0 auto;
+        }
+
+        .gauge-bg {
+            width: 120px;
+            height: 60px;
+            border-radius: 60px 60px 0 0;
+            background: var(--bg-elevated);
+            overflow: hidden;
+        }
+
+        .gauge-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 120px;
+            height: 60px;
+            border-radius: 60px 60px 0 0;
+            background: var(--lexsi-gradient);
+            transform-origin: bottom center;
+            transition: transform 0.5s ease;
+        }
+
+        .gauge-value {
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.25rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.85rem 1.75rem;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--lexsi-gradient);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(6, 182, 212, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            padding: 0.6rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-dark);
+            color: var(--text-primary);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .metrics-card-lg {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .metrics-title {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .metrics-value-lg {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .metrics-subtitle {
+            font-size: 0.75rem;
+            color: var(--success);
+            margin-top: 0.25rem;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+
+        .stat-label { color: var(--text-muted); }
+        .stat-value { font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+        /* Live Stream Panel */
+        .stream-panel {
+            background: var(--bg-dark);
+            border-radius: 10px;
+            padding: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .stream-item {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.4rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.7rem;
+        }
+
+        .stream-time {
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stream-message {
+            color: var(--text-secondary);
+        }
+
+        .stream-message.highlight {
+            color: var(--primary);
+        }
+
+        /* Processing Overlay */
+        .processing-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 10, 10, 0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .processing-overlay.active {
+            display: flex;
+        }
+
+        .processing-animation {
+            width: 120px;
+            height: 120px;
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .processing-ring {
+            position: absolute;
+            inset: 0;
+            border: 4px solid var(--bg-elevated);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .processing-ring:nth-child(2) {
+            inset: 15px;
+            border-top-color: var(--secondary);
+            animation-direction: reverse;
+            animation-duration: 0.8s;
+        }
+
+        .processing-ring:nth-child(3) {
+            inset: 30px;
+            border-top-color: var(--tertiary);
+            animation-duration: 0.6s;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .processing-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .processing-stage {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        .processing-progress {
+            width: 280px;
+            height: 8px;
+            background: var(--bg-elevated);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .processing-bar {
+            height: 100%;
+            background: var(--lexsi-gradient);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-icon { font-size: 1.5rem; }
+        .toast-title { font-size: 0.9rem; font-weight: 600; }
+        .toast-message { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* Calibration Chart */
+        .calibration-container {
+            background: var(--bg-dark);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .calibration-title {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+        }
+
+        .calibration-chart {
+            height: 100px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            gap: 4px;
+        }
+
+        .calibration-bar {
+            flex: 1;
+            background: var(--primary);
+            border-radius: 2px 2px 0 0;
+            transition: height 0.3s;
+            max-width: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">📊</div>
+                <div>
+                    <div class="logo-text">Lexsi Labs</div>
+                    <div class="logo-subtitle">Tabular Interpretability</div>
+                </div>
+            </div>
+            <div class="header-badges">
+                <span class="badge live">Streaming</span>
+                <span class="badge">Orion-MSP</span>
+                <span class="badge">TabTune</span>
+                <span class="badge">DLBacktrace</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="hero">
+            <h1>⚡ Real-Time Tabular Interpretability</h1>
+            <p>Stream predictions with live explanations using Orion-MSP and DLBacktrace</p>
+        </div>
+
+        <div class="workspace">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">📦 Select Dataset & Model</h3>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">Enterprise use cases</span>
+                </div>
+                <div class="card-body">
+                    <div class="dataset-grid" id="datasetGrid"></div>
+
+                    <div class="section-label">
+                        <span>🤖 Tabular Foundation Model</span>
+                    </div>
+                    <div class="model-tabs">
+                        <button class="model-tab active" onclick="selectModel('orion-msp')">Orion-MSP</button>
+                        <button class="model-tab" onclick="selectModel('orion-bix')">Orion-BiX</button>
+                        <button class="model-tab" onclick="selectModel('tabicl')">TabICL</button>
+                        <button class="model-tab" onclick="selectModel('tabpfn')">TabPFN</button>
+                    </div>
+
+                    <div class="data-input-section">
+                        <div class="section-label">
+                            <span>📝 Input Features</span>
+                            <span style="margin-left: auto; font-size: 0.7rem; color: var(--primary);">Edit values to see real-time updates</span>
+                        </div>
+                        <table class="data-table" id="dataTable"></table>
+                    </div>
+
+                    <button class="btn btn-primary" id="predictBtn" onclick="runPrediction()">
+                        <span>⚡</span> Run Real-Time Prediction
+                    </button>
+
+                    <div class="prediction-section" id="predictionSection">
+                        <div class="prediction-header">
+                            <span class="prediction-title">📈 Prediction Results</span>
+                            <div class="streaming-indicator">
+                                <div class="streaming-dot"></div>
+                                <span>Live Streaming</span>
+                            </div>
+                        </div>
+
+                        <div class="prediction-output">
+                            <div class="prediction-card">
+                                <div class="prediction-label">Prediction</div>
+                                <div class="prediction-value" id="predictionValue">—</div>
+                                <div class="prediction-sub" id="predictionSub">Awaiting input</div>
+                            </div>
+                            <div class="prediction-card">
+                                <div class="prediction-label">Confidence</div>
+                                <div class="prediction-value neutral" id="confidenceValue">—</div>
+                                <div class="prediction-sub" id="confidenceSub">Model certainty</div>
+                            </div>
+                        </div>
+
+                        <div class="importance-section">
+                            <div class="importance-title">
+                                🔍 DLBacktrace Feature Attribution
+                            </div>
+                            <div id="importanceBars"></div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary" onclick="exportExplanation()">📥 Export Explanation</button>
+                            <button class="btn btn-secondary" onclick="batchPredict()">📊 Batch Predict</button>
+                            <button class="btn btn-secondary" onclick="showCounterfactuals()">🔄 Counterfactuals</button>
+                            <button class="btn btn-secondary" onclick="resetPrediction()">🔄 Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📊 Model Metrics</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="metrics-card-lg">
+                            <div class="metrics-title">Inference Latency</div>
+                            <div class="metrics-value-lg" id="latencyValue">—</div>
+                            <div class="metrics-subtitle" id="latencySub">Ready for streaming</div>
+                        </div>
+
+                        <div style="margin-top: 1rem;">
+                            <div class="stat-row">
+                                <span class="stat-label">Model</span>
+                                <span class="stat-value" id="modelName">Orion-MSP</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Zero-shot Accuracy</span>
+                                <span class="stat-value" id="accuracy">94.2%</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Calibration Error</span>
+                                <span class="stat-value" id="calibration">0.023</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Features Processed</span>
+                                <span class="stat-value" id="featureCount">—</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📉 Confidence Calibration</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="calibration-container">
+                            <div class="calibration-title">Reliability Diagram</div>
+                            <div class="calibration-chart" id="calibrationChart"></div>
+                        </div>
+                        <div style="margin-top: 0.75rem; font-size: 0.7rem; color: var(--text-muted); text-align: center;">
+                            Expected vs Actual Confidence
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📜 Prediction Stream</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="stream-panel" id="streamPanel">
+                            <div style="color: var(--text-muted); font-size: 0.75rem; text-align: center; padding: 1rem;">
+                                Waiting for predictions...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">💡 Use Cases</h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.7;">
+                            <p style="margin-bottom: 0.75rem;">✅ <strong>Fraud Detection:</strong> Real-time transaction scoring</p>
+                            <p style="margin-bottom: 0.75rem;">✅ <strong>Credit Risk:</strong> Instant loan decisions</p>
+                            <p style="margin-bottom: 0.75rem;">✅ <strong>Healthcare:</strong> Patient risk assessment</p>
+                            <p>✅ <strong>Insurance:</strong> Claims processing</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="processing-overlay" id="processingOverlay">
+        <div class="processing-animation">
+            <div class="processing-ring"></div>
+            <div class="processing-ring"></div>
+            <div class="processing-ring"></div>
+        </div>
+        <div class="processing-text">Processing Prediction...</div>
+        <div class="processing-stage" id="processingStage">Loading Orion-MSP model...</div>
+        <div class="processing-progress">
+            <div class="processing-bar" id="processingBar"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <span class="toast-icon">✅</span>
+        <div class="toast-content">
+            <div class="toast-title" id="toastTitle">Success!</div>
+            <div class="toast-message" id="toastMessage">Operation completed</div>
+        </div>
+    </div>
+
+    <script>
+        // Datasets
+        const datasets = [
+            { 
+                id: 'fraud', 
+                name: 'Fraud Detection', 
+                icon: '🛡️', 
+                rows: '284,807', 
+                features: ['amount', 'time', 'v1_score', 'v2_score', 'merchant_cat', 'location'],
+                target: 'is_fraud',
+                labels: ['Legitimate', 'Fraud']
+            },
+            { 
+                id: 'credit', 
+                name: 'Credit Risk', 
+                icon: '💳', 
+                rows: '150,000', 
+                features: ['age', 'income', 'debt_ratio', 'credit_score', 'employment_years', 'home_ownership'],
+                target: 'risk_level',
+                labels: ['Low Risk', 'High Risk']
+            },
+            { 
+                id: 'health', 
+                name: 'Patient Risk', 
+                icon: '🏥', 
+                rows: '100,000', 
+                features: ['age', 'bmi', 'blood_pressure', 'glucose', 'insulin', 'family_history'],
+                target: 'risk_score',
+                labels: ['Low', 'Medium', 'High']
+            }
+        ];
+
+        const defaultValues = {
+            fraud: { amount: 150.00, time: 45000, v1_score: -1.35, v2_score: 0.82, merchant_cat: 'retail', location: 'domestic' },
+            credit: { age: 35, income: 75000, debt_ratio: 0.32, credit_score: 720, employment_years: 8, home_ownership: 'MORTGAGE' },
+            health: { age: 52, bmi: 28.5, blood_pressure: 130, glucose: 110, insulin: 85, family_history: 'Yes' }
+        };
+
+        let selectedDataset = datasets[0];
+        let selectedModel = 'orion-msp';
+        let currentValues = { ...defaultValues.fraud };
+        let streamLogs = [];
+
+        function init() {
+            renderDatasets();
+            renderDataTable();
+            renderCalibrationChart();
+        }
+
+        function renderDatasets() {
+            const grid = document.getElementById('datasetGrid');
+            grid.innerHTML = datasets.map(ds => `
+                <div class="dataset-card ${ds.id === selectedDataset.id ? 'selected' : ''}" onclick="selectDataset('${ds.id}')">
+                    <div class="dataset-icon">${ds.icon}</div>
+                    <div class="dataset-name">${ds.name}</div>
+                    <div class="dataset-info">${ds.rows} rows • ${ds.features.length} features</div>
+                </div>
+            `).join('');
+        }
+
+        function selectDataset(id) {
+            selectedDataset = datasets.find(d => d.id === id);
+            currentValues = { ...defaultValues[id] };
+            renderDatasets();
+            renderDataTable();
+            document.getElementById('predictionSection').classList.remove('active');
+        }
+
+        function selectModel(model) {
+            selectedModel = model;
+            document.querySelectorAll('.model-tab').forEach(tab => tab.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            document.getElementById('modelName').textContent = model.charAt(0).toUpperCase() + model.slice(1).replace('-', ' ');
+        }
+
+        function renderDataTable() {
+            const table = document.getElementById('dataTable');
+            const features = selectedDataset.features;
+            
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        ${features.map(f => `<th>${f}</th>`).join('')}
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        ${features.map(f => {
+                            const val = currentValues[f];
+                            if (typeof val === 'string') {
+                                return `<td><select onchange="updateValue('${f}', this.value)">
+                                    <option ${val === 'retail' || val === 'MORTGAGE' || val === 'Yes' ? 'selected' : ''}>${val}</option>
+                                    <option>other</option>
+                                </select></td>`;
+                            }
+                            return `<td><input type="number" value="${val}" onchange="updateValue('${f}', this.value)" step="any"></td>`;
+                        }).join('')}
+                    </tr>
+                </tbody>
+            `;
+            
+            document.getElementById('featureCount').textContent = features.length;
+        }
+
+        function updateValue(feature, value) {
+            currentValues[feature] = isNaN(parseFloat(value)) ? value : parseFloat(value);
+        }
+
+        function runPrediction() {
+            const overlay = document.getElementById('processingOverlay');
+            const bar = document.getElementById('processingBar');
+            const stage = document.getElementById('processingStage');
+
+            overlay.classList.add('active');
+
+            const stages = [
+                'Loading Orion-MSP model...',
+                'Preprocessing input features...',
+                'Running in-context inference...',
+                'Computing DLBacktrace relevance...',
+                'Generating feature attributions...',
+                'Calculating confidence intervals...',
+                'Streaming results...'
+            ];
+
+            let progress = 0;
+            let stageIndex = 0;
+
+            const interval = setInterval(() => {
+                progress += Math.random() * 15 + 8;
+                if (progress > 100) progress = 100;
+                bar.style.width = progress + '%';
+
+                const newStage = Math.floor((progress / 100) * stages.length);
+                if (newStage !== stageIndex && newStage < stages.length) {
+                    stageIndex = newStage;
+                    stage.textContent = stages[stageIndex];
+                }
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        overlay.classList.remove('active');
+                        showPrediction();
+                    }, 400);
+                }
+            }, 80);
+        }
+
+        function showPrediction() {
+            // Generate prediction based on dataset
+            let prediction, confidence, predClass;
+            
+            if (selectedDataset.id === 'fraud') {
+                const fraudScore = (currentValues.amount > 500 || currentValues.v1_score < -2) ? 0.85 : 0.12;
+                prediction = fraudScore > 0.5 ? 'Fraud' : 'Legitimate';
+                confidence = fraudScore > 0.5 ? fraudScore : 1 - fraudScore;
+                predClass = fraudScore > 0.5 ? 'negative' : 'positive';
+            } else if (selectedDataset.id === 'credit') {
+                const riskScore = (currentValues.credit_score < 650 || currentValues.debt_ratio > 0.5) ? 0.78 : 0.15;
+                prediction = riskScore > 0.5 ? 'High Risk' : 'Low Risk';
+                confidence = riskScore > 0.5 ? riskScore : 1 - riskScore;
+                predClass = riskScore > 0.5 ? 'negative' : 'positive';
+            } else {
+                const healthRisk = (currentValues.bmi > 30 || currentValues.glucose > 140) ? 0.72 : 0.23;
+                prediction = healthRisk > 0.6 ? 'High' : healthRisk > 0.3 ? 'Medium' : 'Low';
+                confidence = 0.7 + Math.random() * 0.25;
+                predClass = healthRisk > 0.6 ? 'negative' : healthRisk > 0.3 ? 'neutral' : 'positive';
+            }
+
+            document.getElementById('predictionValue').textContent = prediction;
+            document.getElementById('predictionValue').className = `prediction-value ${predClass}`;
+            document.getElementById('predictionSub').textContent = selectedDataset.target;
+            
+            document.getElementById('confidenceValue').textContent = (confidence * 100).toFixed(1) + '%';
+            document.getElementById('confidenceSub').textContent = confidence > 0.9 ? 'Very High' : confidence > 0.7 ? 'High' : 'Moderate';
+
+            // Update latency
+            const latency = (Math.random() * 30 + 15).toFixed(0);
+            document.getElementById('latencyValue').textContent = latency + 'ms';
+            document.getElementById('latencySub').textContent = 'Real-time capable';
+
+            // Generate feature importance
+            renderFeatureImportance();
+
+            // Add to stream log
+            addStreamLog(prediction, confidence);
+
+            document.getElementById('predictionSection').classList.add('active');
+            showToast('Prediction Complete!', `${prediction} with ${(confidence * 100).toFixed(1)}% confidence`);
+        }
+
+        function renderFeatureImportance() {
+            const container = document.getElementById('importanceBars');
+            const features = selectedDataset.features;
+            
+            // Generate random importance values
+            const importances = features.map(f => ({
+                name: f,
+                value: (Math.random() * 2 - 1) * (0.3 + Math.random() * 0.5),
+                absValue: 0
+            }));
+            
+            importances.forEach(i => i.absValue = Math.abs(i.value));
+            importances.sort((a, b) => b.absValue - a.absValue);
+            
+            container.innerHTML = importances.map(imp => {
+                const width = Math.abs(imp.value) * 100;
+                const colorClass = imp.value >= 0 ? 'positive' : 'negative';
+                const sign = imp.value >= 0 ? '+' : '';
+                return `
+                    <div class="importance-bar-container">
+                        <div class="importance-header">
+                            <span class="importance-feature">${imp.name}</span>
+                            <span class="importance-value">${sign}${imp.value.toFixed(3)}</span>
+                        </div>
+                        <div class="importance-bar">
+                            <div class="importance-fill ${colorClass}" style="width: ${width}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCalibrationChart() {
+            const chart = document.getElementById('calibrationChart');
+            const bars = [];
+            for (let i = 0; i < 10; i++) {
+                const expected = (i + 0.5) / 10;
+                const actual = expected + (Math.random() * 0.1 - 0.05);
+                bars.push(Math.max(0, Math.min(1, actual)));
+            }
+            
+            chart.innerHTML = bars.map(h => `
+                <div class="calibration-bar" style="height: ${h * 100}%"></div>
+            `).join('');
+        }
+
+        function addStreamLog(prediction, confidence) {
+            const time = new Date().toLocaleTimeString();
+            streamLogs.unshift({ time, prediction, confidence });
+            if (streamLogs.length > 10) streamLogs.pop();
+            
+            const panel = document.getElementById('streamPanel');
+            panel.innerHTML = streamLogs.map(log => `
+                <div class="stream-item">
+                    <span class="stream-time">${log.time}</span>
+                    <span class="stream-message highlight">${log.prediction}</span>
+                    <span class="stream-message">(${(log.confidence * 100).toFixed(1)}%)</span>
+                </div>
+            `).join('');
+        }
+
+        function exportExplanation() {
+            showToast('Exporting...', 'Preparing explanation report');
+        }
+
+        function batchPredict() {
+            showToast('Batch Mode', 'Upload CSV for batch predictions');
+        }
+
+        function showCounterfactuals() {
+            showToast('Counterfactuals', 'Generating what-if scenarios');
+        }
+
+        function resetPrediction() {
+            document.getElementById('predictionSection').classList.remove('active');
+            currentValues = { ...defaultValues[selectedDataset.id] };
+            renderDataTable();
+            showToast('Reset Complete', 'Ready for new prediction');
+        }
+
+        function showToast(title, message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        init();
+    </script>
+</body>
+</html>
